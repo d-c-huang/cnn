@@ -23,16 +23,17 @@ npm run dev
 
 打开页面：<http://127.0.0.1:5173>。API 文档位于 <http://127.0.0.1:5173/api/docs>，也可直接访问 <http://127.0.0.1:8000/docs>。
 
-`npm run dev` 同时启动前端和计算服务，依次检查项目 `.venv`、`PYTHON` 指定的解释器及系统 `python`，使用首个满足版本和依赖要求的解释器。无效的遗留环境变量不会阻止启动。按 `Ctrl+C` 结束。启动时需保证 5173 和 8000 端口可用。
+`npm run dev` 同时启动前端和计算服务。开发服务、后端测试和前端数值对照测试共用同一套 Python 选择顺序，依次尝试项目 `.venv`、环境变量 `PYTHON`、系统 `python` 和 `python3`，使用首个具备基础 API 依赖的 Python 3.11+ 解释器。启动时需保证 5173 和 8000 端口可用，按 `Ctrl+C` 结束。
 
 在 macOS/Linux 上安装后端依赖时，将 `.venv\Scripts\python` 替换为 `.venv/bin/python`。
 
 ## 探索工坊与阅读设置
 
-侧栏「探索工坊」和首页入口可直接打开三个独立工具，25 节课程的进度保持独立：
+侧栏「探索工坊」和首页入口可直接打开以下工具。工坊挑战和课程学习分别记录进度。
 
 | 工具 | 功能与计算边界 |
 | --- | --- |
+| 矩阵乘法 `#matrix-multiplication` | 在黑底公式板上查看矩阵形状、内维和逐步乘加，也可切换到可旋转的 3D 视图。支持自定义矩阵和结果格定位，计算在浏览器内完成。 |
 | 卷积可视化 `#convolution` | 编辑 8×8 教学图像与 3×3 核，选择步幅和零填充；逐格扫描、查看九项乘积、ReLU 与 2×2 最大池化。使用浏览器本地互相关计算，核不翻转，不依赖 API。 |
 | 神经网络搭建器 `#network-builder` | 立体特征图堆叠、逐层点选与数据流；拖拽或按按钮编辑 Conv2D、ReLU、MaxPool2D、Flatten、Linear。实时显示尺寸和参数，支持 JSON/PyTorch 结构导出，接入真实训练、最佳权重、独立评估与手写识别。固定输入 `[1,28,28]` 不含 batch，最多 16 层、5,000 万参数。 |
 | 实验挑战关卡 `#challenges` | 线性拟合 MSE ≤0.01、边缘探测、有效十类 CNN、真实 XOR 训练共四关；数值验证、分步提示与徽章存档。CNN 检查读取搭建器最新存档；XOR 调用已有 NumPy API，要求四个样本全对且平均 BCE ≤0.15。 |
@@ -316,7 +317,7 @@ docker compose down
 
 ## 学习进度
 
-完成记录保存在当前浏览器的 `localStorage` 中，与模型权重分开。第四个阶段继续沿用原有存储键 `zhiwei-foundation-v1`，保留前三个阶段已完成的记录，进度总数扩展为 13 个实验；新增实验 ID 为 `handwriting` 和 `deployment`。点击右上角「实验说明」中的「重置学习进度」，或清除站点存储即可移除完成记录；重置不会删除服务端 MNIST 训练记录、数据缓存或模型权重。
+完成记录保存在当前浏览器的 `localStorage` 中，沿用存储键 `zhiwei-foundation-v1`。各阶段支持乱序学习。完成一课后会继续本阶段尚未完成的实验，补齐最后一课就会显示阶段回顾。已完成的阶段可以按顺序复习。右上角「实验说明」中的「重置学习进度」可清除本机学习记录。
 
 MNIST 配置与所选实验 ID 也保存在当前浏览器中；模型、曲线和测试报告以服务端持久化记录为准。浏览器的学习完成勾选不代表后台训练任务状态。
 
@@ -400,7 +401,7 @@ XOR API 的 `accuracy` 范围为 `0–1`，界面转换为百分比。预测网�
 
 ## 检查与构建
 
-日常前端验收可统一运行 `npm run check`：依次检查数学预览、学习判定、阶段进度、双题内容、学习记录和探索工坊，再构建并核对首屏分包、37 色 token、五档视口断点、文本 AA 对比度与 270 KB CSS 预算。完整后端回归另运行 `npm run test:api`。
+日常前端验收运行 `npm run check`。它先用 ESLint 检查 TypeScript、TSX 和 React Hooks，再运行数学预览、学习进度、课程内容和探索工坊等测试，最后构建并检查首屏分包、颜色、断点、文本对比度和 CSS 体积。完整后端回归使用 `npm run test:api`。
 
 ```powershell
 npm run build
@@ -412,7 +413,7 @@ npm run test:learning
 npm run test:api
 ```
 
-`test:api` 和独立的 `dev:api` 脚本使用 PATH 中的 `python`。使用虚拟环境时，可先激活 `.venv`，或直接运行：
+`npm run test:api` 会自动选择项目的 Python 环境。要在 PowerShell 中直接运行同一套后端测试，可执行
 
 ```powershell
 .venv\Scripts\python -m unittest discover -s backend/tests -v
@@ -426,7 +427,7 @@ npm run test:api
 
 第三阶段单元测试使用临时目录中的小型合成张量作为测试 fixture，不会联网下载完整 MNIST。上面的 MLP/CNN 结果来自另行执行的真实官方 MNIST 整体运行，两种验证方式分别报告。
 
-构建后验证生产产物，在已激活 Python 虚拟环境的两个终端分别运行：
+构建后，可在两个终端分别启动计算服务和前端预览。
 
 ```powershell
 # 终端一：计算服务
@@ -436,7 +437,7 @@ npm run dev:api
 npm run preview
 ```
 
-打开 <http://127.0.0.1:4173>。未激活虚拟环境时，终端一可改用 `.venv\Scripts\python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000`。预览服务同样将 `/api` 代理到本地后端。
+打开 <http://127.0.0.1:4173>。预览服务将 `/api` 代理到本地后端。
 
 `npm run preview` 仍使用两个本地进程。第四个阶段还支持由 FastAPI 直接提供 `dist/`，验证与 Docker 相同的生产静态入口：
 
@@ -455,7 +456,7 @@ Smoke test 会请求首页、构建资源、未知 API 的 404，以及两个真
 
 ## 实时交互、按需加载与学习反馈
 
-13 个课程实验与原理自测按需加载，数学排版使用独立共享分包。总览页不加载实验或 KaTeX 的 JavaScript；课程分包加载失败时会提供重新加载入口。构建生成 `dist/.vite/manifest.json`，`npm run test:bundle` 校验课程分包及首屏 JavaScript 预算（先执行构建）。
+课程实验与原理自测按需加载，同一训练流程中的多节课可以共用实验组件。数学排版使用独立的 KaTeX 分包。课程分包加载失败时，页面提供重新加载入口。运行 `npm run build` 后，用 `npm run test:bundle` 校验课程分包及首屏 JavaScript 预算。
 
 `test:foundations`、`test:neuron`、`test:loss` 的默认模式检查数学不变量和边界情况；加 `--api` 会逐字段对照正在运行的本机 8000 端口 API。基础实验的显示预览不能作为反向传播参数提交的依据，提交必须使用当前参数的后端确认结果。
 

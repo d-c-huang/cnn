@@ -130,8 +130,8 @@ export default function HandwritingExperiment({
   useEffect(() => {
     void loadModels();
     return () => {
-      catalogVersion.current++;
-      revision.current++;
+      catalogVersion.current += 1;
+      revision.current += 1;
       catalogRequest.current?.abort();
       request.current?.abort();
       exampleRequest.current?.abort();

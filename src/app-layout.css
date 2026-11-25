@@ -239,7 +239,7 @@ body:has(.navigation-dialog[open]) { overflow: hidden; }
   .app-shell .panel-heading { margin-bottom: 17px; }
   .app-shell .lesson-footer { align-items: stretch; }
   .app-shell .page-caption { flex-wrap: wrap; }
-  .app-shell .playground-tabs { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; padding: 4px; }
+  .app-shell .playground-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; padding: 4px; }
   .app-shell .playground-tabs button { width: 100%; text-align: left; padding: 10px 12px; }
   .app-shell .reading-popover { position: fixed; top: calc(var(--topbar-height) + 8px); right: 16px; max-width: calc(100vw - 32px); }
 }

@@ -25,6 +25,16 @@ for (const level of [1, 2, 3]) for (const surface of [0, 1, 2, 3, 4]) {
   assert.ok(ratio >= 4.5, `text-${level} on surface-${surface}: ${ratio.toFixed(2)}:1`);
 }
 assert.ok(design.split("\n").length <= 2705 * .85, "Remove the obsolete hero and roadmap styles");
-const cssBytes = readdirSync("dist/assets").filter(file => file.endsWith(".css")).reduce((sum, file) => sum + statSync(join("dist/assets", file)).size, 0);
+const manifest = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8"));
+const matrixCss = new Set(manifest["src/experiments/playground/MatrixMultiplicationLab.tsx"]?.css);
+assert.ok(matrixCss.size, "The matrix lab should ship its own stylesheet.");
+let cssBytes = 0, matrixBytes = 0;
+for (const file of readdirSync("dist/assets").filter(file => file.endsWith(".css"))) {
+  const asset = `assets/${file}`;
+  const size = statSync(join("dist", asset)).size;
+  if (matrixCss.has(asset)) matrixBytes += size;
+  else cssBytes += size;
+}
 assert.ok(cssBytes <= 270_000, `CSS budget exceeded: ${(cssBytes / 1000).toFixed(1)} KB`);
-console.log(`Design system: ${colors.size} token colors, five viewport breakpoints, AA text tokens and ${(cssBytes / 1024).toFixed(1)} KiB CSS passed.`);
+assert.ok(matrixBytes <= 6_000, `Matrix lab CSS budget exceeded: ${matrixBytes} bytes`);
+console.log(`Design system: ${colors.size} token colors, five viewport breakpoints, AA text tokens and CSS budgets passed (${(cssBytes / 1024).toFixed(1)} KiB plus ${(matrixBytes / 1024).toFixed(1)} KiB for the deferred matrix lab).`);

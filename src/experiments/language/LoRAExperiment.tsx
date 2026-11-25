@@ -67,7 +67,6 @@ function LoRAExperiment({ mode, onInteract }: { mode: "basics" | "train" | "gene
     });
     return () => { alive.current = false; stop.current = true; current.current?.abort(); busy.current = false; };
     // Restore the saved server-side experiment once per mounted lesson.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
   useEffect(() => {
     if (status?.state !== "downloading") return;

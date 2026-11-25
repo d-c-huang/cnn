@@ -409,6 +409,9 @@ class MnistService:
     def _update(self, run_id, persist=True, **fields):
         with self.lock:
             run = self.runs[run_id]
+            # A cancellation accepted under this lock wins over later worker updates.
+            if run["status"] == "cancelling":
+                raise TrainingCancelled()
             run.update(fields)
             if run_id in self.start_times:
                 run["elapsed_seconds"] = time.monotonic() - self.start_times[run_id]
@@ -422,7 +425,7 @@ class MnistService:
     def cancel(self, run_id):
         with self.lock:
             run = self._run(run_id)
-            if run["status"] in ACTIVE_STATUSES:
+            if run["status"] in ACTIVE_STATUSES and run["status"] != "cancelling":
                 self.cancel_events[run_id].set()
                 self._update(run_id, status="cancelling", message="正在取消，将在当前批次结束后停止。")
             return self.get_run(run_id)
@@ -532,7 +535,6 @@ class MnistService:
             ]
             errors.sort(key=lambda item: (-item["confidence"], item["index"]))
             self._atomic_json(directory / "errors.json", errors)
-            self._check_cancel(run_id)
             self._update(run_id, status="completed", evaluation=evaluation,
                          message="训练与独立测试已完成；模型由最低验证损失选择。")
         except TrainingCancelled:

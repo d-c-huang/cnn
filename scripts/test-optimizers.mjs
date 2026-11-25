@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { findProjectPython } from "./python.mjs";
 import { renderToString } from "katex";
 import { comparisonRow, comparisonCsv, optimizerInfo } from "../src/lib/optimizers.ts";
 
 for (const info of Object.values(optimizerInfo)) renderToString(info.formula, { throwOnError: true });
-const python = spawnSync(process.env.PYTHON || "python", ["-c", "import json; from backend.optimizers import ComparisonRequest,compare_optimizers; print(json.dumps(compare_optimizers(ComparisonRequest(objective='valley',steps=80,learning_rate=1.0))))"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+const python = spawnSync(findProjectPython(), ["-c", "import json; from backend.optimizers import ComparisonRequest,compare_optimizers; print(json.dumps(compare_optimizers(ComparisonRequest(objective='valley',steps=80,learning_rate=1.0))))"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 assert.equal(python.status, 0, python.stderr);
 const result = JSON.parse(python.stdout);
 const sgd = result.runs.find(run => run.optimizer === "sgd");

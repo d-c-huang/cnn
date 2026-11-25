@@ -48,6 +48,8 @@ export default function MnistEvaluationExperiment({
   const runId = run?.id;
   const evaluation = run?.evaluation;
   const checkpointEpoch = evaluation?.checkpoint_epoch;
+  const trueLabel = cell?.truth;
+  const predictedLabel = cell?.predicted;
   const datasetReady = dataset.data?.dataset.status === "ready";
   useLessonTask("mnist-evaluation", isMnistEvaluationTaskComplete(run));
 
@@ -89,9 +91,9 @@ export default function MnistEvaluationExperiment({
     }
     setPending(true);
     const query = new URLSearchParams({ offset: String(offset), limit: "12" });
-    if (cell) {
-      query.set("true_label", String(cell.truth));
-      query.set("predicted_label", String(cell.predicted));
+    if (trueLabel !== undefined && predictedLabel !== undefined) {
+      query.set("true_label", String(trueLabel));
+      query.set("predicted_label", String(predictedLabel));
     }
     void mnistRequest<ErrorPage>(`/runs/${runId}/errors?${query}`, {
       signal: controller.signal,
@@ -109,14 +111,14 @@ export default function MnistEvaluationExperiment({
         if (token === errorVersion.current) setPending(false);
       });
     return () => {
-      errorVersion.current++;
+      errorVersion.current += 1;
       controller.abort();
     };
   }, [
     runId,
     checkpointEpoch,
-    cell?.truth,
-    cell?.predicted,
+    trueLabel,
+    predictedLabel,
     offset,
     datasetReady,
   ]);

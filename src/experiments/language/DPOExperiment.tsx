@@ -69,7 +69,6 @@ function DPOExperiment({ mode, onInteract }: { mode: "data" | "train" | "compare
     });
     return () => { alive.current = false; stop.current = true; active.current?.abort(); busy.current = false; };
     // Restore each lesson from the local draft and persisted server snapshot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
   useEffect(() => { if (loaded) { try { localStorage.setItem("zhiwei-dpo-draft-v1", JSON.stringify(draft)); } catch { /* Draft remains usable in memory. */ } } }, [draft, loaded]);
   function edit<K extends keyof DPODraft>(key: K, value: DPODraft[K]) { setDraft(previous => ({ ...previous, [key]: value })); setPreview(null); setInspected(false); if (key === "dataset_text") setSelected(0); }

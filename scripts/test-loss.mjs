@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { lossPreview, lossValue, squaredErrorPreview } from "../src/lib/loss.ts";
 import { spawnSync } from "node:child_process";
+import { findProjectPython } from "./python.mjs";
 
 const close = (actual, expected, label) => assert.ok(
   Number.isFinite(actual) && Math.abs(actual - expected) <= 1e-12,
@@ -110,7 +111,7 @@ for (const prediction of [-1000, 1000]) for (const target of [0, 1]) {
   extendedCases.push({ prediction, target, kind: "bce", delta: 1 });
 }
 // Compare every point with the Python implementation without a running server.
-const python = spawnSync(process.env.PYTHON || "python", ["-c", "import json,sys; from backend.app import LossRequest,loss_experiment; print(json.dumps([loss_experiment(LossRequest(**x)) for x in json.load(sys.stdin)]))"], {
+const python = spawnSync(findProjectPython(), ["-c", "import json,sys; from backend.app import LossRequest,loss_experiment; print(json.dumps([loss_experiment(LossRequest(**x)) for x in json.load(sys.stdin)]))"], {
   input: JSON.stringify(extendedCases), encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
 });
 assert.equal(python.status, 0, python.stderr);

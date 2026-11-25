@@ -1,8 +1,7 @@
-import { ArrowRight, ArrowUpRight, Check, Cpu, Grid3X3, Layers3, Network, Play, ScanLine, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Cpu, Layers3, Network, Play, ScanLine } from "lucide-react";
+import { explorationTools, type ExplorationWorkspace } from "../lib/workspace";
 import NeuralScene from "./NeuralScene";
 import "./learning-overview.css";
-
-type Tool = "convolution" | "network-builder" | "challenges";
 
 interface LearningOverviewProps {
   currentLesson: { name: string; title: string; description: string; index: number };
@@ -12,7 +11,7 @@ interface LearningOverviewProps {
   effects: boolean;
   onContinue: () => void;
   onSelectPhase: (start: number) => void;
-  onOpenTool: (tool: Tool) => void;
+  onOpenTool: (tool: ExplorationWorkspace) => void;
 }
 
 const stages = [
@@ -26,12 +25,6 @@ const stages = [
   { name: "指令微调 SFT", description: "自定义问答、回答监督、真实微调与多轮对话", start: 22, end: 25, icon: Network },
   { name: "偏好优化 DPO", description: "自定义偏好对、固定参考、真实优化与对话对照", start: 25, end: 28, icon: Layers3 },
   { name: "强化学习 GRPO", description: "自定义奖励、在线采样、真实 LoRA 更新与生成对照", start: 28, end: 31, icon: Cpu },
-];
-
-const tools = [
-  { id: "convolution" as const, name: "卷积可视化", description: "逐格扫描图像，看清卷积、激活与池化的计算。", icon: Grid3X3, tag: "观察计算" },
-  { id: "network-builder" as const, name: "神经网络搭建器", description: "亲手搭建网络，训练并评估自己的数字识别模型。", icon: Layers3, tag: "自由搭建" },
-  { id: "challenges" as const, name: "实验挑战关卡", description: "带着具体目标动手，在挑战中检验你的理解。", icon: Trophy, tag: "检验理解" },
 ];
 
 export default function LearningOverview({ currentLesson, phase, completed, lessonIds, effects, onContinue, onSelectPhase, onOpenTool }: LearningOverviewProps) {
@@ -49,7 +42,7 @@ export default function LearningOverview({ currentLesson, phase, completed, less
           <div className="lo-facts" aria-label="课程概览">
             <span><strong>{lessonIds.length}</strong> 交互实验</span>
             <span><strong>{stages.length}</strong> 学习阶段</span>
-            <span><strong>3</strong> 探索工具</span>
+            <span><strong>{explorationTools.length}</strong> 探索工具</span>
           </div>
         </section>
 
@@ -84,10 +77,10 @@ export default function LearningOverview({ currentLesson, phase, completed, less
 
       <section className="lo-section" aria-labelledby="lo-tools-title">
         <div className="lo-section-heading"><div><h2 id="lo-tools-title">把好奇心，变成自己的实验</h2></div><span className="lo-section-note">从观察到创造</span></div>
-        <div className="lo-tool-grid">{tools.map(tool => {
+        <div className="lo-tool-grid">{explorationTools.map(tool => {
           const Icon = tool.icon;
           return <button key={tool.id} type="button" className="lo-tool" onClick={() => onOpenTool(tool.id)}>
-            <span className="lo-tool-icon"><Icon size={21} /></span><div><span className="lo-tool-tag">{tool.tag}</span><h3>{tool.name}</h3><p>{tool.description}</p></div><ArrowUpRight className="lo-tool-arrow" size={17} />
+            <span className="lo-tool-icon"><Icon size={21} /></span><div>{"tag" in tool && <span className="lo-tool-tag">{tool.tag}</span>}<h3>{tool.name}</h3><p>{tool.description}</p></div><ArrowUpRight className="lo-tool-arrow" size={17} />
           </button>;
         })}</div>
       </section>

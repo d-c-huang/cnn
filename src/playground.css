@@ -21,7 +21,7 @@
 .playground-page-heading p { color: var(--fwd); font-size: var(--fs14); line-height: 1.9; }
 .playground-page-heading > button { flex-shrink: 0; font-size: var(--fs13); }
 .playground-tabs { display: flex; gap: 6px; padding: 5px; border: 1px solid var(--border); background: var(--surface-1); border-radius: var(--radius-md); margin-bottom: 23px; width: fit-content; max-width: 100%; }
-.playground-tabs button { color: var(--fwd); background: transparent; border: 1px solid transparent; padding: 10px 17px; border-radius: var(--radius-sm); font-size: var(--fs13); }
+.playground-tabs button { color: var(--fwd); background: transparent; border: 1px solid transparent; padding: 10px 17px; border-radius: var(--radius-sm); font-size: var(--fs13); white-space: nowrap; }
 .playground-tabs button:hover { background: var(--surface-3); }
 .playground-tabs button[aria-pressed="true"] { color: var(--fwd); border-color: var(--border); background: var(--surface-3); }
 .display-settings { position: relative; }

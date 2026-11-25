@@ -27,13 +27,14 @@ import LearningOverview from "./components/LearningOverview";
 import LessonTaskStatus from "./components/LessonTaskStatus";
 import ExperimentBoundary from "./components/ExperimentBoundary";
 import { useLearningProgress } from "./lib/learningProgress";
-import { phaseCompletion } from "./lib/courseProgress";
+import { nextPhaseStep } from "./lib/courseProgress";
 const LessonInsights = lazy(() => import("./components/LessonInsights"));
 const PredictionPrompt = lazy(() => import("./components/PredictionPrompt"));
 const LessonQuiz = lazy(() => import("./components/LessonInsights").then(module => ({ default: module.LessonQuiz })));
 const Glossary = lazy(() => import("./components/Glossary"));
 const PhaseReview = lazy(() => import("./components/PhaseReview"));
 const ConvolutionLab = lazy(() => import("./experiments/playground/ConvolutionLab"));
+const MatrixMultiplicationLab = lazy(() => import("./experiments/playground/MatrixMultiplicationLab"));
 const NetworkBuilder = lazy(() => import("./experiments/playground/NetworkBuilder"));
 const ChallengeHub = lazy(() => import("./experiments/playground/ChallengeHub"));
 
@@ -99,7 +100,7 @@ export default function App() {
   const lesson = lessons[active];
   const Experiment = lesson.component;
   const selectedTool = explorationTools.find(tool => tool.id === workspace);
-  const localCompute = workspace === "convolution";
+  const localCompute = selectedTool?.local;
   const phase = active < 5 ? 1 : active < 8 ? 2 : active < 11 ? 3 : active < 13 ? 4 : active < 16 ? 5 : active < 19 ? 6 : active < 22 ? 7 : active < 25 ? 8 : active < 28 ? 9 : 10;
   const engineLabel = localCompute ? "浏览器本地计算" : engine === "online"
     ? phase >= 3 || workspace !== "lessons" ? "API 已连接" : "NumPy 引擎已连接"
@@ -115,11 +116,9 @@ export default function App() {
   const phaseComplete = phaseIndices.every((index) =>
     completed.includes(lessons[index].id),
   );
-  const phaseEnd =
-    active === phaseIndices.at(-1);
   const historicalCompleted = completed.includes(lesson.id);
   const canComplete = historicalCompleted || Boolean(learningProgress.tasks[lesson.id] && learningProgress.quizzes[lesson.id]);
-  const { ready: phaseReady, nextUnfinished } = phaseCompletion(active, completed, lessons.map(item => item.id), phaseIndices);
+  const continuation = nextPhaseStep(active, completed, lessons.map(item => item.id), phaseIndices);
 
   useEffect(() => {
     document.documentElement.dataset.readingSize = readingSize;
@@ -240,13 +239,8 @@ export default function App() {
       return;
     }
     setCompleted((previous) => [...new Set([...previous, lesson.id])]);
-    if (phaseEnd) {
-      if (phaseReady) setAllDone(true);
-      else {
-        if (nextUnfinished !== undefined) navigate(nextUnfinished);
-      }
-    }
-    else navigate(active + 1);
+    if (continuation.kind === "review") setAllDone(true);
+    if (continuation.kind === "lesson") navigate(continuation.index);
   }
 
   function exportLearning() {
@@ -564,6 +558,12 @@ export default function App() {
               </span>
             )}
           </div>
+          {lesson.id === "mnist-train" && (
+            <div className="exploration-entry">
+              <div><span>MLP 全连接层使用批量矩阵乘法计算输出。</span></div>
+              <div><button type="button" onClick={() => openTool("matrix-multiplication")}>打开矩阵乘法演示 <ArrowRight size={14} /></button></div>
+            </div>
+          )}
           <Suspense fallback={null}><PredictionPrompt key={`prediction-${lesson.id}`} lessonId={lesson.id} /></Suspense>
           {engine === "offline" && (
             <div className="connection-notice" role="alert">
@@ -670,7 +670,7 @@ export default function App() {
               aria-describedby="completion-guidance"
               title={canComplete ? "记录本实验学习进度" : "请先完成上方实验任务和本实验自测"}
             >
-              {phaseEnd && !phaseReady ? "完成本实验并继续未完成实验" : phaseEnd
+              {continuation.kind === "lesson" && continuation.index !== active + 1 ? "完成本实验并继续未完成实验" : continuation.kind === "review"
                 ? phase === 1
                   ? "完成基础实验"
                   : phase === 2
@@ -695,6 +695,7 @@ export default function App() {
             <ExperimentBoundary key={workspace}>
             <Suspense fallback={<div className="tool-loading" role="status"><span className="signal-dot" />正在加载交互实验…</div>}>
             {workspace === "convolution" && <ConvolutionLab />}
+            {workspace === "matrix-multiplication" && <MatrixMultiplicationLab />}
             {workspace === "network-builder" && <NetworkBuilder onOpenLesson={id => { const index = lessons.findIndex(item => item.id === id); if (index >= 0) navigate(index); }} />}
             {workspace === "challenges" && <ChallengeHub onOpenTool={openTool} />}
             </Suspense>

@@ -35,7 +35,7 @@ export function useMnistResource<T>(path: string, interval = 1500) {
     const timer = window.setInterval(() => void refresh(), interval);
     return () => {
       window.clearInterval(timer);
-      version.current++;
+      version.current += 1;
       request.current?.abort();
       request.current = null;
     };

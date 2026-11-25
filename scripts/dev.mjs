@@ -1,40 +1,13 @@
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { findProjectPython } from "./python.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const venvPython = fileURLToPath(
-  new URL(
-    process.platform === "win32"
-      ? "../.venv/Scripts/python.exe"
-      : "../.venv/bin/python",
-    import.meta.url,
-  ),
-);
-const candidates = [
-  ...new Set(
-    [
-      existsSync(venvPython) ? venvPython : null,
-      process.env.PYTHON,
-      "python",
-    ].filter(Boolean),
-  ),
-];
-const python = candidates.find((candidate) => {
-  const probe = spawnSync(
-    candidate,
-    [
-      "-c",
-      "import sys; assert sys.version_info >= (3, 11); import fastapi, uvicorn, numpy",
-    ],
-    { cwd: root, encoding: "utf8" },
-  );
-  return !probe.error && probe.status === 0;
-});
-if (!python) {
-  console.error(
-    "请先安装计算服务依赖（推荐使用 uv）：uv pip install -r requirements.txt 或者 python -m pip install -r requirements.txt",
-  );
+let python;
+try {
+  python = findProjectPython();
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
 

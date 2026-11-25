@@ -103,7 +103,7 @@ export default function XorExperiment({
   useEffect(() => {
     void initialize(7);
     return () => {
-      version.current++;
+      version.current += 1;
       request.current?.abort();
       request.current = null;
       paused.current = true;

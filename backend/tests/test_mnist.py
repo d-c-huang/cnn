@@ -267,6 +267,34 @@ class MnistTests(unittest.TestCase):
         self.assertIn("synthetic fixture failure", result["error"])
         self.assertIsNone(self.service.active_run_id)
 
+    def test_cancel_accepted_before_completion_commit_survives_restart(self):
+        ready_to_commit, release = threading.Event(), threading.Event()
+        update = self.service._update
+
+        def pause_completion(run_id, **fields):
+            if fields.get("status") == "completed":
+                ready_to_commit.set()
+                if not release.wait(timeout=20):
+                    raise TimeoutError("completion was not released")
+            return update(run_id, **fields)
+
+        with patch.object(self.service, "_update", side_effect=pause_completion):
+            run_id = self.service.create_run(self.config(epochs=1))["id"]
+            try:
+                self.assertTrue(ready_to_commit.wait(timeout=20))
+                for _ in range(2):
+                    self.assertEqual(self.service.cancel(run_id)["status"], "cancelling")
+            finally:
+                release.set()
+                result = self.service.wait_for_run(run_id)
+
+        self.assertEqual(result["status"], "cancelled")
+        self.assertIsNone(result["evaluation"])
+        self.assertEqual(len(result["history"]), 1)
+        self.assertTrue(self.service.checkpoint_path(run_id).is_file())
+        self.assertIsNone(self.service.active_run_id)
+        self.assertEqual(MnistService(self.root).get_run(run_id), result)
+
     def test_busy_and_unprepared_services_return_clear_conflicts(self):
         empty = MnistService(self.root / "unprepared")
         with self.assertRaises(HTTPException) as raised:

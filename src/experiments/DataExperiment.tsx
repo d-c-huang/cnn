@@ -112,7 +112,7 @@ export default function DataExperiment({ onInteract }: ExperimentProps) {
   function movePixel(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const targetRow = Math.floor(index / 8);
     const targetColumn = index % 8;
-    let next = index;
+    let next: number;
     if (event.key === "ArrowRight")
       next = targetRow * 8 + Math.min(7, targetColumn + 1);
     else if (event.key === "ArrowLeft")

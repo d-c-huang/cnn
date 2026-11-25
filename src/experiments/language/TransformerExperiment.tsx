@@ -110,7 +110,6 @@ function TransformerExperiment({ mode, onInteract }: { mode: "architecture" | "t
     }
     return () => { alive.current = false; stop.current = true; currentController.current?.abort(); busy.current = false; };
     // Each mode mounts independently. A saved run is restored without starting training.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
   function train(steps: number) {

@@ -75,7 +75,6 @@ function SFTExperiment({ mode, onInteract }: { mode: "data" | "train" | "chat"; 
     });
     return () => { alive.current = false; stop.current = true; active.current?.abort(); busy.current = false; };
     // Restore the local dataset draft and the selected server experiment once per lesson.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
   useEffect(() => { if (loaded) { try { localStorage.setItem("zhiwei-sft-draft-v1", JSON.stringify(draft)); } catch { /* The draft is still usable in memory. */ } } }, [draft, loaded]);
   useEffect(() => {

@@ -1,0 +1,89 @@
+.matrix-lab { display: grid; gap: 16px; container-type: inline-size; }
+.matrix-lab :is(form, label) { min-width: 0; }
+.matrix-lab :is(label, .matrix-lab-details form) { display: grid; gap: 6px; }
+.matrix-lab label, .matrix-lab small { color: var(--text-2); font-size: var(--fs12); }
+.matrix-lab :is(input, textarea) {
+  width: 100%; min-width: 0; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-1); color: var(--text-1); font: var(--fs13) var(--mono);
+}
+.matrix-lab textarea { resize: vertical; }
+.matrix-lab :is(.matrix-lab-size, .matrix-lab-inputs, .matrix-lab-jump) { display: grid; gap: 10px; }
+.matrix-lab .matrix-lab-size { grid-template-columns: repeat(3, minmax(0, 10rem)) auto; align-items: end; justify-content: start; }
+.matrix-lab .matrix-lab-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.matrix-lab .matrix-lab-jump { grid-template-columns: repeat(2, minmax(0, 8rem)) auto; align-items: end; }
+.matrix-lab-details { border-block: 1px solid var(--border); padding-block: 10px; }
+.matrix-lab-details summary { cursor: pointer; width: fit-content; color: var(--text-1); font-size: var(--fs13); }
+.matrix-lab .matrix-lab-details form { margin-top: 12px; }
+.matrix-lab-details button { justify-self: start; }
+.matrix-lab .matrix-lab-error { margin: 0; color: var(--error); font-size: var(--fs13); }
+.matrix-lab-toolbar, .matrix-lab-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.matrix-lab-toolbar { justify-content: space-between; }
+.matrix-lab button:disabled { opacity: .55; cursor: default; }
+.matrix-lab-view[aria-pressed="true"] { color: var(--fwd); border-color: var(--fwd); }
+
+.matrix-orbit {
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface-0);
+}
+.matrix-orbit-header {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 10px 14px 0; color: var(--text-2); font-size: var(--fs12);
+}
+.matrix-orbit-header button { padding: 5px 9px; font-size: var(--fs12); }
+.matrix-orbit canvas {
+  display: block; width: 100%; height: clamp(295px, 44cqi, 490px);
+  border-radius: var(--radius-md); cursor: grab; touch-action: pan-y;
+}
+.matrix-orbit canvas:active { cursor: grabbing; }
+.matrix-formula-board {
+  display: grid; gap: clamp(14px, 2.8cqi, 34px); padding: clamp(18px, 4cqi, 46px) clamp(8px, 3cqi, 34px);
+  border-radius: var(--radius-md); background: var(--shadow-ink); color: var(--data-white);
+  font-family: "Cambria Math", "Times New Roman", serif; text-align: center; overflow-wrap: anywhere;
+}
+.matrix-formula-board #matrix-formula-title { margin: 0; font-size: clamp(20px, 3cqi, 32px); font-weight: 400; }
+.matrix-lab-scene {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(4px, 2cqi, 22px); align-items: start; width: min(100%, 48rem); margin-inline: auto;
+  font-size: clamp(14px, 2.7cqi, 25px);
+}
+.matrix-lab-panel { --matrix-accent: var(--fwd); min-width: 0; margin: 0; align-self: center; }
+.matrix-lab-panel[data-matrix="B"] { --matrix-accent: var(--ok); }
+.matrix-lab-panel[data-matrix="C"] { --matrix-accent: var(--error); }
+.matrix-lab-panel figcaption { margin-top: 6px; color: var(--matrix-accent); font-size: .75em; }
+.matrix-lab-operator { align-self: center; padding-bottom: 1em; }
+.matrix-lab-table { position: relative; padding-inline: .4em; }
+.matrix-lab-table::before, .matrix-lab-table::after {
+  content: ""; position: absolute; inset-block: 0; width: .32em;
+  border-block: 1px solid currentColor; pointer-events: none;
+}
+.matrix-lab-table::before { left: 0; border-left: 1px solid currentColor; }
+.matrix-lab-table::after { right: 0; border-right: 1px solid currentColor; }
+.matrix-lab-plane { width: 100%; table-layout: fixed; border-spacing: 1px; }
+.matrix-lab-plane td { padding: .1em .08em; line-height: 1.35; }
+.matrix-lab-symbol { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
+.matrix-lab-symbol sub { font-size: .66em; }
+.matrix-lab-plane td[data-highlight] { color: var(--matrix-accent); background: var(--surface-2); }
+.matrix-lab-plane td[data-highlight="active"] { box-shadow: inset 0 -1px var(--matrix-accent); }
+.matrix-lab-dimensions { display: grid; gap: 2px; color: var(--bwd); font: var(--fs14) var(--font-sans); }
+.matrix-lab-equation {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px 12px;
+  border-inline-start: 2px solid var(--ok); background: var(--surface-2); color: var(--text-1);
+  font: var(--fs14) var(--font-sans); text-align: left; overflow-wrap: anywhere;
+}
+.matrix-lab-equation > div { display: grid; align-content: start; gap: 3px; }
+.matrix-lab-equation:empty { display: none; }
+.matrix-lab-formula { font-family: var(--mono); }
+.matrix-lab-term-count { white-space: nowrap; }
+.matrix-lab-equation strong { color: var(--ok); }
+.matrix-lab-factor-a { color: var(--fwd); }
+.matrix-lab-factor-b { color: var(--bwd); }
+@container (max-width: 520px) {
+  .matrix-lab-toolbar, .matrix-lab-actions { gap: 4px; }
+  .matrix-lab-toolbar button { padding: 8px 7px; font-size: var(--fs12); }
+  .matrix-lab-toolbar button svg { display: none; }
+  .matrix-lab-symbol, .matrix-lab-formula { font-size: .85em; }
+  .matrix-lab .matrix-lab-size { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .matrix-lab-size button { grid-column: 1 / -1; justify-self: start; }
+  .matrix-lab .matrix-lab-inputs { grid-template-columns: minmax(0, 1fr); }
+}

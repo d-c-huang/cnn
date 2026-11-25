@@ -39,4 +39,6 @@ for (const lesson of lessons) {
 }
 assert.ok(manifest["src/components/LessonInsights.tsx"]?.isDynamicEntry, "Theory and quiz content should also be deferred.");
 assert.ok(manifest["src/components/PredictionPrompt.tsx"]?.isDynamicEntry, "Prediction questions and enrichment should load with a lesson, not the overview.");
+const matrixLab = "src/experiments/playground/MatrixMultiplicationLab.tsx";
+assert.ok(manifest[matrixLab]?.isDynamicEntry && !initial.has(matrixLab), "The matrix lab should load only when opened.");
 console.log(`Bundle checks passed: ${lessons.length} deferred courses; initial JavaScript ${(initialBytes / 1024).toFixed(1)} KiB (${(initialGzip / 1024).toFixed(1)} KiB gzip); math stays deferred.`);

@@ -96,12 +96,11 @@ export default function DigitCanvas({
       const id = pointer.current;
       pointer.current = null;
       lastPoint.current = null;
-      if (id !== null && canvas.current?.hasPointerCapture(id)) {
-        canvas.current.releasePointerCapture(id);
+      if (id !== null && ctx.canvas.hasPointerCapture(id)) {
+        ctx.canvas.releasePointerCapture(id);
       }
     };
     // The canvas backing store is initialized once, never when its CSS size changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
